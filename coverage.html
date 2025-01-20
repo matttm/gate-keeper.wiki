@@ -1,0 +1,761 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>gate-keeper: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/matttm/gate-keeper/config.go (0.0%)</option>
+				
+				<option value="file1">github.com/matttm/gate-keeper/database.go (0.0%)</option>
+				
+				<option value="file2">github.com/matttm/gate-keeper/gate.go (53.5%)</option>
+				
+				<option value="file3">github.com/matttm/gate-keeper/gate_spectator.go (0.0%)</option>
+				
+				<option value="file4">github.com/matttm/gate-keeper/main.go (0.0%)</option>
+				
+				<option value="file5">github.com/matttm/gate-keeper/positions.go (0.0%)</option>
+				
+				<option value="file6">github.com/matttm/gate-keeper/table_cell_service.go (100.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package main
+
+import (
+        "encoding/json"
+        "fmt"
+        "io"
+        "os"
+        "path/filepath"
+)
+
+var _config *Config = nil
+
+// Environment holds database connection details.
+type Environment struct {
+        User string
+        Pass string
+        Host string
+        Port string
+}
+
+// Credentials is an alias for Environment.
+type Credentials Environment
+
+// Config holds the application's configuration.
+type Config struct {
+        Credentials Credentials
+        GateConfig  GateConfig
+        EnablePprof bool // Enable pprof server on :8080 for profiling
+}
+
+// GateConfig holds configuration for gate table/fields.
+type GateConfig struct {
+        Dbname               string
+        TableName            string
+        GateNameKey          string
+        GateYearKey          string
+        GateOrderKey         string
+        GateIsApplicableFlag string
+        StartKey             string
+        EndKey               string
+}
+
+func resolveConfigPath() (string, error) <span class="cov0" title="0">{
+        if filePath := os.Getenv("GATE_KEEPER_CONFIG"); filePath != "" </span><span class="cov0" title="0">{
+                return filePath, nil
+        }</span>
+
+        <span class="cov0" title="0">workingDir, err := os.Getwd()
+        if err == nil </span><span class="cov0" title="0">{
+                filePath := filepath.Join(workingDir, "config.json")
+                if _, statErr := os.Stat(filePath); statErr == nil </span><span class="cov0" title="0">{
+                        return filePath, nil
+                }</span>
+        }
+
+        <span class="cov0" title="0">executablePath, err := os.Executable()
+        if err != nil </span><span class="cov0" title="0">{
+                return "", err
+        }</span>
+
+        <span class="cov0" title="0">return filepath.Join(filepath.Dir(executablePath), "config.json"), nil</span>
+}
+
+// GetConfig loads the configuration from config.json (singleton).
+func GetConfig() *Config <span class="cov0" title="0">{
+        if _config == nil </span><span class="cov0" title="0">{
+                filePath, err := resolveConfigPath()
+                if err != nil </span><span class="cov0" title="0">{
+                        fmt.Println("Error resolving config path:", err)
+                        panic(err)</span>
+                }
+
+                <span class="cov0" title="0">file, err := os.Open(filePath)
+                if err != nil </span><span class="cov0" title="0">{
+                        fmt.Println("Error opening config file:", err)
+                        panic(err)</span>
+                }
+                <span class="cov0" title="0">defer file.Close()
+
+                var config Config
+                b, err := io.ReadAll(file)
+                if err != nil </span><span class="cov0" title="0">{
+                        fmt.Println("Error reading config file:", err)
+                        panic(err)</span>
+                }
+                <span class="cov0" title="0">err = json.Unmarshal(b, &amp;config)
+                if err != nil </span><span class="cov0" title="0">{
+                        fmt.Println("Error parsing config file:", err)
+                        panic(err)</span>
+                }
+                <span class="cov0" title="0">_config = &amp;config</span>
+        }
+        <span class="cov0" title="0">return _config</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package main
+
+import (
+        "database/sql"
+        "fmt"
+        "log"
+        "time"
+
+        _ "github.com/go-sql-driver/mysql"
+)
+
+var DB *sql.DB
+
+func InitializeDatabase(user, pass, host, port, dbname string) <span class="cov0" title="0">{
+        url := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s", user, pass, host, port, dbname)
+        fmt.Printf("Connecting to %s...\n", url)
+        db, err := sql.Open(
+                "mysql",
+                url,
+        )
+        if err != nil </span><span class="cov0" title="0">{
+                fmt.Println("Error while connecting to database")
+                panic(err)</span>
+        }
+        <span class="cov0" title="0">db.SetConnMaxLifetime(time.Minute * 3)
+        db.SetMaxOpenConns(10)
+        db.SetMaxIdleConns(10)
+        err = db.Ping()
+        if err != nil </span><span class="cov0" title="0">{
+                fmt.Println("Error while pinging database")
+                panic(err)</span>
+        }
+        <span class="cov0" title="0">log.Println("Database was successfully connected to")
+        DB = db</span>
+}
+
+func CloseDB() error <span class="cov0" title="0">{
+        return DB.Close()
+}</span>
+
+func GetDatabase() *sql.DB <span class="cov0" title="0">{
+        if DB == nil </span><span class="cov0" title="0">{
+                log.Fatalf("Error: database not initialized")
+        }</span>
+        <span class="cov0" title="0">return DB</span>
+}
+
+func ExecSql(s string) bool <span class="cov0" title="0">{
+        _, err := GetDatabase().Exec(s)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Fatal(err)
+                return false
+        }</span>
+        <span class="cov0" title="0">return true</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package main
+
+import (
+        "fmt"
+        "log"
+        "sync"
+        "time"
+)
+
+type Gate struct {
+        Id       uint64 // Unique identifier for the gate
+        GateName string // Name of the gate
+        GateYear string // Year the gate is associated with
+        Start    string // Start datetime (string format)
+        End      string // End datetime (string format)
+}
+
+const createdFormat = "2006-01-02 15:04:05" // Time format for DB
+const DAYS_PER_WINDOW = 3                   // Number of days per gate window
+
+// Returns all years with applicable gates from the database
+func selectAllYears(c *GateConfig) []string <span class="cov0" title="0">{
+        db := GetDatabase()
+        query := fmt.Sprintf("SELECT DISTINCT g.%s FROM %s.%s g WHERE g.%s = 'Y';", c.GateYearKey, c.Dbname, c.TableName, c.GateIsApplicableFlag)
+        log.Println(query)
+        rows, err := db.Query(query)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Println(err.Error())
+        }</span>
+        <span class="cov0" title="0">years := []string{}
+        defer rows.Close()
+        for rows.Next() </span><span class="cov0" title="0">{
+                var year string
+                if err := rows.Scan(&amp;year); err != nil </span><span class="cov0" title="0">{
+                        log.Fatal(err.Error())
+                }</span>
+                <span class="cov0" title="0">years = append(years, year)</span>
+        }
+        <span class="cov0" title="0">return years</span>
+}
+
+// Returns all gates for a given year, ordered by their configured order
+func selectAllGates(c *GateConfig, year int) []*Gate <span class="cov0" title="0">{
+        db := GetDatabase()
+        query := fmt.Sprintf("SELECT g.%s, g.%s, g.%s FROM %s.%s g WHERE g.%s = %d AND g.%s = 'Y' ORDER BY g.%s ASC;", c.GateNameKey, c.StartKey, c.EndKey, c.Dbname, c.TableName, c.GateYearKey, year, c.GateIsApplicableFlag, c.GateOrderKey)
+        fmt.Println(query)
+        rows, err := db.Query(query)
+        if err != nil </span><span class="cov0" title="0">{
+                fmt.Println(err.Error())
+        }</span>
+        <span class="cov0" title="0">gates := []*Gate{}
+        defer rows.Close()
+        for rows.Next() </span><span class="cov0" title="0">{
+                var gate = &amp;Gate{}
+                if err := rows.Scan(&amp;gate.GateName, &amp;gate.Start, &amp;gate.End); err != nil </span><span class="cov0" title="0">{
+                        log.Fatal(err.Error())
+                }</span>
+                <span class="cov0" title="0">gates = append(gates, gate)</span>
+        }
+        <span class="cov0" title="0">return gates</span>
+}
+
+// Sets all gates' start/end times relative to a selected gate and position
+//
+// prerequisite: gates are sorted by the ordering column already
+func setGatesRelativeTo(c *GateConfig, year int, gate string, pos RelativePosition) <span class="cov0" title="0">{
+        var wg sync.WaitGroup
+        gates := selectAllGates(c, year) // Get all gates for the year
+        queries := _setGatesRelativeTo(c, gates, time.Now(), year, gate, pos)
+        for _, q := range queries </span><span class="cov0" title="0">{
+                wg.Add(1)
+                log.Println(q)
+                go func() </span><span class="cov0" title="0">{
+                        defer wg.Done()
+                        ExecSql(q)
+                }</span>()
+        }
+        <span class="cov0" title="0">wg.Wait()</span>
+}
+
+// Helper: builds update queries for all gates relative to the selected gate
+func _setGatesRelativeTo(c *GateConfig, gates []*Gate, now time.Time, year int, gate string, pos RelativePosition) []string <span class="cov8" title="1">{
+        index := -1 // Find index of the selected gate
+        for i, g := range gates </span><span class="cov8" title="1">{
+                if g.GateName == gate </span><span class="cov8" title="1">{
+                        index = i
+                        break</span>
+                }
+        }
+        <span class="cov8" title="1">if index &lt; 0 </span><span class="cov0" title="0">{
+                log.Fatal("Specified gate not found")
+        }</span>
+        <span class="cov8" title="1">queryStrings := []string{}
+        for i := 0; i &lt; len(gates); i++ </span><span class="cov8" title="1">{
+                pastGate := gates[i]
+                s := createQueryString(c, now, year, pastGate.GateName, i-index, pos)
+                queryStrings = append(queryStrings, s)
+        }</span>
+        <span class="cov8" title="1">return queryStrings</span>
+}
+
+// Builds a single SQL update query for a gate based on its relative position
+func createQueryString(c *GateConfig, now time.Time, year int, pastGate string, magnitude int, pos RelativePosition) string <span class="cov8" title="1">{
+        return _createQueryString(c, now, year, pastGate, magnitude, pos)
+}</span>
+
+// Internal: builds the SQL update string for a gate
+func _createQueryString(c *GateConfig, now time.Time, year int, pastGate string, magnitude int, pos RelativePosition) string <span class="cov8" title="1">{
+        halfday := time.Hour * time.Duration(12)
+        var date time.Time
+        if magnitude != 0 </span><span class="cov8" title="1">{
+                date = now.Add(time.Hour * 24 * time.Duration(magnitude) * DAYS_PER_WINDOW)
+        }</span> else<span class="cov8" title="1"> {
+                date = now
+        }</span>
+        <span class="cov8" title="1">start := date.Add(-halfday).Format(createdFormat)
+        end := date.Add(halfday).Format(createdFormat)
+        if magnitude == 0 &amp;&amp; pos != INSIDE </span><span class="cov8" title="1">{
+                shift := time.Hour * 6
+                if pos == BEFORE </span><span class="cov8" title="1">{
+                        start = date.Add(shift).Format(createdFormat)
+                }</span>
+                <span class="cov8" title="1">if pos == AFTER </span><span class="cov8" title="1">{
+                        end = date.Add(-shift).Format(createdFormat)
+                }</span>
+        }
+        <span class="cov8" title="1">return fmt.Sprintf("UPDATE %s.%s SET %s = '%s', %s = '%s' WHERE %s = '%s' AND %s = %d;", c.Dbname, c.TableName, c.StartKey, start, c.EndKey, end, c.GateNameKey, pastGate, c.GateYearKey, year)</span>
+}
+
+// Checks if all gates are in a strictly linear timeline (no overlaps)
+func isTimelineLinear(gates []*Gate) bool <span class="cov8" title="1">{
+        for i := 1; i &lt; len(gates); i++ </span><span class="cov8" title="1">{
+                currentStart, _ := time.Parse(createdFormat, gates[i].Start)
+                previousEnd, _ := time.Parse(createdFormat, gates[i-1].End)
+                if !currentStart.After(previousEnd) </span><span class="cov8" title="1">{
+                        return false
+                }</span>
+        }
+        <span class="cov8" title="1">return true</span>
+}
+
+// Returns true if the gate is currently open (now is between start and end)
+func isGateOpen(g *Gate) bool <span class="cov8" title="1">{
+        now := time.Now()
+        s, _ := time.Parse(createdFormat, g.Start)
+        e, _ := time.Parse(createdFormat, g.End)
+        return s.Before(now) &amp;&amp; e.After(now)
+}</span>
+
+// Returns -1 if gate is in the past, 0 if open, 1 if in the future
+func getGatePosition(g *Gate) int <span class="cov8" title="1">{
+        now := time.Now()
+        s, _ := time.Parse(createdFormat, g.Start)
+        e, _ := time.Parse(createdFormat, g.End)
+        if s.Before(now) &amp;&amp; e.After(now) </span><span class="cov8" title="1">{
+                return 0
+        }</span>
+        <span class="cov8" title="1">if e.Before(now) </span><span class="cov8" title="1">{
+                return -1
+        }</span>
+        <span class="cov8" title="1">if s.After(now) </span><span class="cov8" title="1">{
+                return 1
+        }</span>
+        <span class="cov0" title="0">panic("Unexpected gate status")</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package main
+
+import (
+        "fmt"
+        "time"
+)
+
+type GateSpectator struct {
+        _ticker     *time.Ticker
+        gatesUpdate chan []*Gate
+        gates       []*Gate
+}
+
+func NewGateSpectator(c *GateConfig, year int) *GateSpectator <span class="cov0" title="0">{
+        g := GateSpectator{
+                _ticker:     time.NewTicker(1 * time.Second), // Ticks every 1 second
+                gatesUpdate: make(chan []*Gate),
+        }
+        go func() </span><span class="cov0" title="0">{
+                fmt.Println("GateSpectator began spectating")
+                for range g._ticker.C </span><span class="cov0" title="0">{
+                        g.gatesUpdate &lt;- selectAllGates(c, year)
+                }</span>
+        }()
+        <span class="cov0" title="0">return &amp;g</span>
+}
+
+func (g *GateSpectator) Shutdown() <span class="cov0" title="0">{
+        g._ticker.Stop()
+        close(g.gatesUpdate)
+}</span>
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package main
+
+import (
+        "image/color"
+        "log"
+        "net/http"
+        _ "net/http/pprof"
+        "strconv"
+        "time"
+
+        "fyne.io/fyne/v2"
+        "fyne.io/fyne/v2/app"
+        "fyne.io/fyne/v2/canvas"
+        "fyne.io/fyne/v2/container"
+        "fyne.io/fyne/v2/widget"
+)
+
+type Selections struct {
+        gate string // Selected gate name
+        pos  string // Selected position (relative to gate)
+        year int    // Selected year
+}
+
+func main() <span class="cov0" title="0">{
+        config := GetConfig()
+        // Initialize the database connection using config values
+        InitializeDatabase(
+                config.Credentials.User,
+                config.Credentials.Pass,
+                config.Credentials.Host,
+                config.Credentials.Port,
+                config.GateConfig.Dbname,
+        )
+        var gs *GateSpectator = nil // Used for real-time gate updates
+
+        // Start pprof server if enabled in config (for profiling/flamegraph)
+        if config.EnablePprof </span><span class="cov0" title="0">{
+                go func() </span><span class="cov0" title="0">{
+                        log.Println("Starting pprof server on :8080")
+                        log.Fatal(http.ListenAndServe(":8080", nil))
+                }</span>()
+        }
+
+        // Ensure cleanup functions are called when the application exits.
+        <span class="cov0" title="0">defer func() </span><span class="cov0" title="0">{
+                if gs != nil </span><span class="cov0" title="0">{
+                        gs.Shutdown() // Clean up GateSpectator goroutines
+                }</span>
+                <span class="cov0" title="0">DB.Close()</span> // Always close DB connection
+        }()
+        <span class="cov0" title="0">defer DB.Close() // Redundant, but ensures DB is closed
+
+        selections := &amp;Selections{} // Holds current user selections
+        myApp := app.New()
+        myWindow := myApp.NewWindow("Gate Keeper")
+
+        // Create labels for selection controls
+        yearLabel := widget.NewLabel("Select a year")
+        gateLabel := widget.NewLabel("Select a gate")
+        posLabel := widget.NewLabel("Position relative to gate")
+
+        // Declare select fields for year, gate, and position
+        var yearOptionsSelect *widget.Select
+        var gateOptionsSelect *widget.Select
+        var posOptionsSelect *widget.Select
+
+        // VBox to hold selection controls and button
+        controlsVBox := container.NewVBox()
+
+        // Placeholder for the dynamic table
+        tablePlaceholderContainer := container.NewMax() // Ensures table fills available space
+
+        // Main layout: controls at top, table in center
+        mainLayoutContainer := container.NewBorder(
+                controlsVBox,              // Top: selection controls
+                nil,                       // Bottom: none
+                nil,                       // Left: none
+                nil,                       // Right: none
+                tablePlaceholderContainer, // Center: table
+        )
+
+        // Year select: populates gates and table when changed
+        yearOptionsSelect = widget.NewSelect([]string{}, func(value string) </span><span class="cov0" title="0">{
+                year, _ := strconv.Atoi(value)
+                selections.year = year
+                gates := selectAllGates(&amp;config.GateConfig, selections.year)
+                _isTimelineLinear := isTimelineLinear(gates)
+                var gateOptions []string
+                for _, g := range gates </span><span class="cov0" title="0">{
+                        gateOptions = append(gateOptions, g.GateName)
+                }</span>
+                <span class="cov0" title="0">selections.gate = ""
+                gateOptionsSelect.ClearSelected()
+                gateOptionsSelect.SetOptions(gateOptions)
+
+                // Create a new table for the selected year/gates
+                newTable := widget.NewTable(
+                        func() (int, int) </span><span class="cov0" title="0">{
+                                return len(gates), 2 // Rows, Columns
+                        }</span>,
+                        func() fyne.CanvasObject <span class="cov0" title="0">{
+                                // Template for each cell: background + label
+                                bg := canvas.NewRectangle(color.White)
+                                label := widget.NewLabel("Cell Data")
+                                return container.NewStack(bg, label)
+                        }</span>,
+                        func(id widget.TableCellID, o fyne.CanvasObject) <span class="cov0" title="0">{
+                                // Update cell content and color using the table cell service
+                                stack := o.(*fyne.Container)
+                                bg := stack.Objects[0].(*canvas.Rectangle)
+                                label := stack.Objects[1].(*widget.Label)
+
+                                // Get the cell style (text and color) from the service
+                                cellStyle := GetCellStyle(id.Col, gates[id.Row], _isTimelineLinear)
+                                label.SetText(cellStyle.Text)
+                                bg.FillColor = cellStyle.Color
+                                bg.Refresh()
+                        }</span>,
+                )
+                <span class="cov0" title="0">newTable.SetColumnWidth(0, 300)
+                newTable.SetColumnWidth(1, 125)
+
+                // Replace old table with new one
+                myWindow.Resize(fyne.NewSize(500, 600))
+                tablePlaceholderContainer.RemoveAll()
+                tablePlaceholderContainer.Add(newTable)
+                tablePlaceholderContainer.Refresh()
+
+                // --- Real-time updates with GateSpectator ---
+                // Shutdown any existing GateSpectator to avoid goroutine leaks.
+                if gs != nil </span><span class="cov0" title="0">{
+                        gs.Shutdown()
+                }</span>
+                <span class="cov0" title="0">gs = NewGateSpectator(&amp;config.GateConfig, year)
+
+                // Listen for gate updates and refresh table
+                go func() </span><span class="cov0" title="0">{
+                        for _gates := range gs.gatesUpdate </span><span class="cov0" title="0">{
+                                _isTimelineLinear = isTimelineLinear(_gates)
+                                // Update gate times in the current gates slice
+                                for _, g := range _gates </span><span class="cov0" title="0">{
+                                        for _, _g := range gates </span><span class="cov0" title="0">{
+                                                if g.GateName == _g.GateName </span><span class="cov0" title="0">{
+                                                        _g.Start = g.Start
+                                                        _g.End = g.End
+                                                }</span>
+                                        }
+                                }
+                                <span class="cov0" title="0">newTable.Refresh()</span>
+                        }
+                }()
+        })
+
+        // Gate select: updates selection
+        <span class="cov0" title="0">gateOptionsSelect = widget.NewSelect([]string{}, func(value string) </span><span class="cov0" title="0">{
+                selections.gate = value
+        }</span>)
+
+        // Position select: updates selection
+        <span class="cov0" title="0">posOptionsSelect = widget.NewSelect([]string{}, func(value string) </span><span class="cov0" title="0">{
+                selections.pos = value
+        }</span>)
+
+        // Populate year and position options
+        <span class="cov0" title="0">yearOptionsSelect.SetOptions(selectAllYears(&amp;config.GateConfig))
+        posOptionsSelect.SetOptions(getPositionOptions())
+
+        // Button to set gates relative to selection
+        button := widget.NewButton("Set Gates", func() </span><span class="cov0" title="0">{
+                if selections.gate == "" || selections.pos == "" || selections.year == 0 </span><span class="cov0" title="0">{
+                        // Show popup if any selection is missing
+                        popupLabel := widget.NewLabel("All selections are required")
+                        popup := widget.NewModalPopUp(container.NewVBox(popupLabel), fyne.CurrentApp().Driver().CanvasForObject(posOptionsSelect))
+                        popup.Show()
+                        &lt;-time.NewTimer(3 * time.Second).C
+                        popup.Hide()
+                        return
+                }</span>
+                // Update gates in DB based on selection
+                <span class="cov0" title="0">setGatesRelativeTo(&amp;config.GateConfig, selections.year, selections.gate, RelativePositionStr(selections.pos).Value())</span>
+        })
+
+        // Add controls to the VBox
+        <span class="cov0" title="0">controlsVBox.Add(yearLabel)
+        controlsVBox.Add(yearOptionsSelect)
+        controlsVBox.Add(gateLabel)
+        controlsVBox.Add(gateOptionsSelect)
+        controlsVBox.Add(posLabel)
+        controlsVBox.Add(posOptionsSelect)
+        controlsVBox.Add(button)
+
+        myWindow.Resize(fyne.NewSize(500, 320))
+        myWindow.SetContent(mainLayoutContainer)
+        myWindow.ShowAndRun()</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package main
+
+type RelativePosition int
+type RelativePositionStr string
+
+const (
+        BEFORE RelativePosition = iota - 1
+        INSIDE
+        AFTER
+)
+const (
+        BEFORE_ST = "Outside before"
+        INSIDE_ST = "Inside"
+        AFTER_ST  = "Outside after"
+)
+
+func getPositionOptions() []string <span class="cov0" title="0">{
+        return []string{BEFORE_ST, INSIDE_ST, AFTER_ST}
+}</span>
+func (p RelativePosition) String() RelativePositionStr <span class="cov0" title="0">{
+        return RelativePositionStr(getPositionOptions()[p+1])
+}</span>
+func (p RelativePositionStr) Value() RelativePosition <span class="cov0" title="0">{
+        switch p </span>{
+        case BEFORE_ST:<span class="cov0" title="0">
+                return BEFORE</span>
+        case INSIDE_ST:<span class="cov0" title="0">
+                return INSIDE</span>
+        case AFTER_ST:<span class="cov0" title="0">
+                return AFTER</span>
+        }
+        <span class="cov0" title="0">return -100</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package main
+
+import "image/color"
+
+// CellStyle represents the visual styling for a table cell
+type CellStyle struct {
+        Text  string      // The text content to display
+        Color color.Color // The background color of the cell
+}
+
+// GetCellStyle calculates the text and color for a table cell based on the column,
+// gate data, and timeline linearity.
+//
+// Parameters:
+//   - columnID: The column index (0 for gate name, 1 for position)
+//   - gate: The gate data for this row
+//   - isTimelineLinear: Whether the timeline is linear (gates don't overlap)
+//
+// Returns:
+//   - CellStyle with the appropriate text and background color
+func GetCellStyle(columnID int, gate *Gate, isTimelineLinear bool) CellStyle <span class="cov8" title="1">{
+        text := getCellText(columnID, gate)
+        cellColor := getCellColor(gate, isTimelineLinear)
+
+        return CellStyle{
+                Text:  text,
+                Color: cellColor,
+        }
+}</span>
+
+// getCellText determines the text content for a cell based on its column
+func getCellText(columnID int, gate *Gate) string <span class="cov8" title="1">{
+        if columnID == 0 </span><span class="cov8" title="1">{
+                return gate.GateName
+        }</span>
+
+        <span class="cov8" title="1">if columnID == 1 </span><span class="cov8" title="1">{
+                p := RelativePosition(getGatePosition(gate))
+                positions := []string{"Past", "Open", "Future"}
+                return positions[p+1]
+        }</span>
+
+        <span class="cov8" title="1">return ""</span>
+}
+
+// getCellColor determines the background color for a cell
+// Color coding:
+//   - Yellow (with alpha): Timeline is not linear (gates are out of order)
+//   - Green (with alpha): Gate is currently open
+//   - Red (with alpha): Gate is closed (past or future)
+func getCellColor(gate *Gate, isTimelineLinear bool) color.Color <span class="cov8" title="1">{
+        if !isTimelineLinear </span><span class="cov8" title="1">{
+                return color.RGBA{R: 255, G: 255, B: 0, A: 128} // Yellow
+        }</span>
+
+        <span class="cov8" title="1">if isGateOpen(gate) </span><span class="cov8" title="1">{
+                return color.RGBA{R: 0, G: 255, B: 0, A: 128} // Green
+        }</span>
+
+        <span class="cov8" title="1">return color.RGBA{R: 255, G: 0, B: 0, A: 128}</span> // Red
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
